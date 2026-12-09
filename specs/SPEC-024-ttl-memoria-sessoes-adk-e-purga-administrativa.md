@@ -772,6 +772,36 @@ O bootstrap de cada agente ADK emite **um** log estruturado `event=memory_retent
 
 ---
 
+### 3.8. Bootstrap do Agente — `paralax-ia/customer-support-vehicles`
+
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="vehicles")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
+- **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
+
+### 3.9. Bootstrap do Agente — `paralax-ia/anero-cafe-support`
+
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="anero_cafe")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
+- **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
+
+### 3.10. Bootstrap do Agente — `paralax-ia/duo-dermato-support`
+
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="duo_dermato")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
+- **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
+
+### 3.11. Bootstrap do Agente — `paralax-ia/paralax-support`
+
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="support")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
+- **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
+
+### 3.12. Bootstrap do Agente — `paralax-ia/google-calendar-agent`
+
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="google_calendar")` de `paralax.agents.common.session.factory` (Onda 2). Se o backend atual for `InMemorySessionService`, manter a factory e registrar `no-op` no PR.
+- **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
+- **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`.
+
 ## 4. Critérios de Aceitação (Gherkin)
 
 ### Cenário 1: TTL Padrão de 30 Dias em Toda Sessão Criada por Qualquer Agente
