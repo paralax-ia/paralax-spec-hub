@@ -5,8 +5,9 @@ name: Spec Fan-Out & Branch Orchestrator
 # `harness spec fanout` sem container Redis efêmero local.
 
 on:
-  pull_request:
-    types: [opened, synchronize, labeled]
+  push:
+    branches:
+      - main
     paths:
       - 'specs/**'
   workflow_dispatch:
@@ -33,13 +34,6 @@ permissions:
 jobs:
   fanout:
     name: "Executar Fan-Out e Abertura de Branches"
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && (
-        github.event.action == 'opened' ||
-        github.event.action == 'synchronize' ||
-        contains(github.event.pull_request.labels.*.name, 'spec-ready')
-      ))
     uses: eduardosan/harness-state/.github/workflows/reusable-spec-dispatch.yml@main
     with:
       spec_path: ${{ inputs.spec_path || '' }}
