@@ -4,3 +4,12 @@ node_modules/
 .venv/
 gate_artifacts/
 .flywheel_src/
+
+# Harness & 12-Factor config isolation
+.harness/config.yaml
+.harness/*.yaml
+.harness/*.yml
+.harness/*.md
+.env
+.env.*
+*.env
