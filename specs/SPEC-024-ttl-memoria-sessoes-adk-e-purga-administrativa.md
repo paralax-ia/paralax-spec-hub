@@ -41,7 +41,7 @@ target_repositories:
     role: gitops
 prompts: []
 status: APPROVED
-spec_version: "1.4.0"
+spec_version: "1.5.0"
 related_specs:
   - SPEC-003
   - SPEC-010
@@ -774,31 +774,31 @@ O bootstrap de cada agente ADK emite **um** log estruturado `event=memory_retent
 
 ### 3.8. Bootstrap do Agente — `paralax-ia/customer-support-vehicles`
 
-- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="vehicles")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="vehicles")` de `paralax.agents.common.memory.session_service` (Onda 2).
 - **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
 - **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
 
 ### 3.9. Bootstrap do Agente — `paralax-ia/anero-cafe-support`
 
-- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="anero_cafe")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="anero_cafe")` de `paralax.agents.common.memory.session_service` (Onda 2).
 - **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
 - **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
 
 ### 3.10. Bootstrap do Agente — `paralax-ia/duo-dermato-support`
 
-- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="duo_dermato")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="duo_dermato")` de `paralax.agents.common.memory.session_service` (Onda 2).
 - **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
 - **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
 
 ### 3.11. Bootstrap do Agente — `paralax-ia/paralax-support`
 
-- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="support")` de `paralax.agents.common.session.factory` (Onda 2).
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="support")` de `paralax.agents.common.memory.session_service` (Onda 2).
 - **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
 - **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`. Registrar o `app_name` real no PR da Onda 2.
 
 ### 3.12. Bootstrap do Agente — `paralax-ia/google-calendar-agent`
 
-- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="google_calendar")` de `paralax.agents.common.session.factory` (Onda 2). Se o backend atual for `InMemorySessionService`, manter a factory e registrar `no-op` no PR.
+- **Ponto de troca:** substituir a instanciação direta de `VertexAiSessionService` / `DatabaseSessionService` no bootstrap do agente por `create_session_service(app_name="google_calendar")` de `paralax.agents.common.memory.session_service` (Onda 2). Se o backend atual for `InMemorySessionService`, manter a factory e registrar `no-op` no PR.
 - **Variáveis de ambiente esperadas (12-Factor via §3.4):** `SESSION_TTL_DAYS` (default `30`), `SESSION_BACKEND`, `SESSION_SWEEP_INTERVAL_HOURS`, `SESSION_SWEEP_BATCH_SIZE`, `MEMORY_BACKUP_DRIVE_FOLDER_ID`.
 - **Fronteira:** zero alterações em `paralax-evo-crm` ou `evo-ai-crm-community`.
 
@@ -954,6 +954,7 @@ O bootstrap de cada agente ADK emite **um** log estruturado `event=memory_retent
 
 | Versão | Data | Autor | Mudanças |
 | :--- | :--- | :--- | :--- |
+| `1.5.0` | 2026-12-05 | Eduardo F. Santos | **Correção de inconsistência de contrato de import (bloqueava a Onda 2):** §3.8–§3.12 referenciavam `paralax.agents.common.session.factory`, pacote/módulo que não existe em §2 (`paralax/agents/common/memory/session_service.py`) nem em §3.2/§3.3. As cinco seções passam a apontar `create_session_service()` de `paralax.agents.common.memory.session_service`, alinhando o caminho de import ao dono declarado do módulo (19 referências a `memory/` contra 5 ao outlier). Sem isso, os cinco agentes da Onda 2 importariam de caminho inexistente. Nenhuma mudança de comportamento, escopo, ondas ou cenários Gherkin. |
 | `1.4.0` | 2026-12-05 | Eduardo F. Santos | **Republicação para Gate 2:** frontmatter e cabeçalho normalizados para `status: APPROVED` (submissão formal de aprovação humana, sem divergência entre metadados e corpo); `spec_version` incrementada para `1.4.0`; histórico de versões reordenado (mais recente primeiro). Conteúdo técnico (TTL no *seam* `BaseSessionService`, CLI `paralax-memory` com `reset` e backup *fail-closed*, zero alteração no CRM, ondas 0–3, 20 cenários Gherkin) inalterado em relação a `1.3.0`. |
 | `1.3.0` | 2026-12-05 | Eduardo F. Santos | **CLI administrativa elevada a contrato de primeira classe (§3.3.2):** onde o código vive (`memory/cli.py` + `memory/commands/`), declaração do *console script* em `pyproject.toml` (`[project.scripts] paralax-memory`), distribuição via wheel (chega ao pod sem Dockerfile novo), modos de execução (`kubectl exec` / Job efêmero / CronJob), **receita canônica de reset da memória**, pré-requisitos de runtime, diagnóstico por exit code e aviso explícito de escopo vazio; mapa rápido de localização no topo do §3; `app_name` adicionado ao log de bootstrap (§3.7.4) e à tabela de inventário (§1.4) como chave de escopo da CLI; `O2` passa a citar `reset`; Onda 1 inclui o entrypoint e testes de superfície da CLI; Onda 2 inclui smoke manual `paralax-memory status`; Cenários 19 e 20; `prompts: []` declarado no frontmatter. |
 | `1.2.0` | 2026-12-05 | Eduardo F. Santos | (a) `include_redis_mapping` passa a **`False` por padrão** com opt-in explícito `--include-redis-mapping` — a remoção da sessão no backend já basta, pois a recuperação da SPEC-003 remapeia a próxima conversa, e o default deixa de acoplar a lib ao schema de chaves Redis do CRM (Cenário 9 reescrito); (b) **delegação obrigatória do proxy** (`__getattr__` transparente, item *h* do spike da Onda 0) — proxy fechado nos cinco métodos de `BaseSessionService` quebra o `Runner`; (c) Onda 0 passa de 7 para 8 itens verificáveis. |
@@ -964,4 +965,4 @@ O bootstrap de cada agente ADK emite **um** log estruturado `event=memory_retent
 
 > **Nota de escopo (v1.4.0):** esta spec **não** cobre memória de longo prazo/RAG, caches de conteúdo externo (SPEC-016/021/022/023) nem traces do Langfuse (SPEC-011). Cobre exclusivamente `SessionState` de sessões Google ADK, sua política de retenção e a operação administrativa de purga/backup via CLI `paralax-memory`.
 >
-> **Nota de submissão (Gate 2):** esta versão `1.4.0` é submetida ao Gate 2 (aprovação humana formal). A aprovação via `harness spec approve SPEC-024` atualiza `capabilities/conversational-ai-agent/capability.yaml` e libera o fan-out topológico (`harness spec plan ... --mode local`) das ondas 0 → 3 descritas no §5. `prompts: []` (§3.5) confirma que não há promoção de prompts no `harness spec finish`.
+> **Nota de submissão (Gate 2):** esta versão `1.5.0` é submetida ao Gate 2 (aprovação humana formal). A aprovação via `harness spec approve SPEC-024` atualiza `capabilities/conversational-ai-agent/capability.yaml` e libera o fan-out topológico (`harness spec plan ... --mode local`) das ondas 0 → 3 descritas no §5. `prompts: []` (§3.5) confirma que não há promoção de prompts no `harness spec finish`.
