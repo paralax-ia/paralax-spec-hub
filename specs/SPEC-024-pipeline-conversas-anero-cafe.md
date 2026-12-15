@@ -20,8 +20,9 @@ prompts:
     target_repo: paralax-ia/anero-cafe-support
     file: anero_cafe/pipeline_rules.py
     symbol: DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE
+    label: production
     description: "Prompt do classificador LLM especializado em avaliar a última interação da conversa e a sequência ordenada de estágios do CRM para decidir avanço, regressão ou manutenção de etapa no funil Anero café - atendimento."
-status: DRAFT
+status: COMPLETED
 ---
 
 # SPEC-024: Pipeline de Vendas Automatizado nas Conversas do Agente Anero Café
