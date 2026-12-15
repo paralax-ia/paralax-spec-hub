@@ -84,11 +84,6 @@ specs:
   title: Disparo de Catálogo em PDF via Google Drive e Fluxo Conversacional de Cardápio
     no Anero Café
   status: APPROVED
-- spec_id: SPEC-024
-  title: TTL Padrão de 30 Dias para Memória de Sessões ADK e Comando Administrativo
-    de Purga por Agente
-  status: APPROVED
-  spec_path: specs/SPEC-024-ttl-memoria-sessoes-adk-e-purga-administrativa.md
 runtime_contracts:
   classes:
   - name: Violation
