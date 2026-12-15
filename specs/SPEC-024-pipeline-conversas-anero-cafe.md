@@ -75,6 +75,7 @@ O agente `anero-cafe-support` ainda não possuía essa automação, exigindo atu
 - **Repositório:** `paralax-ia/anero-cafe-support`
 - **Arquivo Local / Fallback:** `anero_cafe/pipeline_rules.py` (constante `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE`)
 - **Papel:** Classificador LLM de estágio do funil de atendimento e vendas da Anero Café (PF e B2B)
+- **Idioma:** Estritamente em inglês
 - **Variáveis:** `{{stages_list}}`, `{{previous_stage}}`, `{{last_interaction}}`
 - **Ciclo Langfuse SSOT:** Criado como `draft` durante a execução da spec e promovido para `production` no fechamento (`Gate 5`).
 
