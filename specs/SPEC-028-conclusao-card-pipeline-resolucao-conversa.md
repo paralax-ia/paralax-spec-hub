@@ -16,7 +16,7 @@ target_repositories:
     wave: 2
     role: frontend
 prompts: []
-status: DRAFT
+status: MERGED
 ---
 
 # SPEC-028: Conclusão Rápida de Card no Pipeline com Resolução de Conversa e Filtro de Concluídos
@@ -42,18 +42,18 @@ Esta especificação expõe o ciclo completo de conclusão/reabertura de cards d
 ## 2. Escopo e Repositórios Afetados
 
 ### `paralax-ia/evo-ai-crm-community`
-- [ ] [Onda 1] Adicionar rotas member `post :complete` e `post :reopen` em `resources :pipeline_items` em `config/routes.rb`.
-- [ ] [Onda 1] Implementar ações `complete` e `reopen` em `Api::V1::PipelineItemsController`, incluídas em `WRITE_ACTIONS` (autorizadas via `pipeline_items.update` / `PipelinePolicy#update_items?`) e `before_action :set_pipeline_item`.
-- [ ] [Onda 1] Na ação `complete`, definir `completed_at = Time.current` de forma transacional; quando houver `conversation` vinculada e `resolve_conversation` não for explicitamente `false` (default `true`), atualizar o status da conversa para `resolved`.
-- [ ] [Onda 1] Na ação `reopen`, limpar `completed_at = nil`, retornando erro de regra de negócio (`422`) caso já exista outro card ativo para a mesma conversa ou contato no mesmo pipeline.
-- [ ] [Onda 1] Cobrir os novos endpoints, permissões, transação com resolução de conversa e conflito de unicidade com testes unitários/request (TDD com `Business Rule:`).
+- [x] [Onda 1] Adicionar rotas member `post :complete` e `post :reopen` em `resources :pipeline_items` em `config/routes.rb`.
+- [x] [Onda 1] Implementar ações `complete` e `reopen` em `Api::V1::PipelineItemsController`, incluídas em `WRITE_ACTIONS` (autorizadas via `pipeline_items.update` / `PipelinePolicy#update_items?`) e `before_action :set_pipeline_item`.
+- [x] [Onda 1] Na ação `complete`, definir `completed_at = Time.current` de forma transacional; quando houver `conversation` vinculada e `resolve_conversation` não for explicitamente `false` (default `true`), atualizar o status da conversa para `resolved`.
+- [x] [Onda 1] Na ação `reopen`, limpar `completed_at = nil`, retornando erro de regra de negócio (`422`) caso já exista outro card ativo para a mesma conversa ou contato no mesmo pipeline.
+- [x] [Onda 1] Cobrir os novos endpoints, permissões, transação com resolução de conversa e conflito de unicidade com testes unitários/request (TDD com `Business Rule:`).
 
 ### `paralax-ia/evo-ai-frontend-community`
-- [ ] [Onda 2] Adicionar métodos `completePipelineItem(pipelineId, itemId, options?: { resolve_conversation?: boolean })` e `reopenPipelineItem(pipelineId, itemId)` em `src/services/pipelines/pipelinesService.ts`, e suportar parâmetro `status?: 'active' | 'completed' | 'all'` em `getPipelineItems`.
-- [ ] [Onda 2] Adicionar botão rápido **"Concluir"** (ícone `CheckCircle2`) no card (`src/components/pipelines/PipelineItemCard.tsx`) e no modal de detalhes (`src/components/pipelines/EditItemModal.tsx`), removendo o card da fila ativa imediatamente após sucesso com feedback via toast.
-- [ ] [Onda 2] Adicionar filtro/toggle **"Ver concluídos"** no cabeçalho do Kanban (`src/pages/Customer/Pipelines/PipelineKanban.tsx`), alternando entre `status: 'active'` (padrão) e `status: 'completed'`.
-- [ ] [Onda 2] Quando visualizando cards concluídos, exibir indicador visual de concluído e oferecer a ação **"Reabrir"** no menu do card (`reopenPipelineItem`).
-- [ ] [Onda 2] Adicionar chaves de internacionalização (`pt-BR`, `en`, `es`, `pt`, `fr`, `it`) em `src/i18n/locales/*/pipelines.json` e testes unitários TDD (`PipelineItemCard.spec.tsx` e `Pipelines.spec.tsx`).
+- [x] [Onda 2] Adicionar métodos `completePipelineItem(pipelineId, itemId, options?: { resolve_conversation?: boolean })` e `reopenPipelineItem(pipelineId, itemId)` em `src/services/pipelines/pipelinesService.ts`, e suportar parâmetro `status?: 'active' | 'completed' | 'all'` em `getPipelineItems`.
+- [x] [Onda 2] Adicionar botão rápido **"Concluir"** (ícone `CheckCircle2`) no card (`src/components/pipelines/PipelineItemCard.tsx`) e no modal de detalhes (`src/components/pipelines/EditItemModal.tsx`), removendo o card da fila ativa imediatamente após sucesso com feedback via toast.
+- [x] [Onda 2] Adicionar filtro/toggle **"Ver concluídos"** no cabeçalho do Kanban (`src/pages/Customer/Pipelines/PipelineKanban.tsx`), alternando entre `status: 'active'` (padrão) e `status: 'completed'`.
+- [x] [Onda 2] Quando visualizando cards concluídos, exibir indicador visual de concluído e oferecer a ação **"Reabrir"** no menu do card (`reopenPipelineItem`).
+- [x] [Onda 2] Adicionar chaves de internacionalização (`pt-BR`, `en`, `es`, `pt`, `fr`, `it`) em `src/i18n/locales/*/pipelines.json` e testes unitários TDD (`PipelineItemCard.spec.tsx` e `Pipelines.spec.tsx`).
 
 ## 3. Contratos de Interface
 
