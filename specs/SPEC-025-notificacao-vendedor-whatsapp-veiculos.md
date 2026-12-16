@@ -21,7 +21,7 @@ prompts:
     file: vehicles/prompts.py
     symbol: INSTRUCTION
     description: "Instrução de sistema do agente Brasília Automóveis atualizada para acionar transfer_to_mobile_attendant ao transferir leads para o vendedor"
-status: DRAFT
+status: IMPLEMENTED
 ---
 
 # SPEC-025: Notificação de Vendedor via WhatsApp no Transbordo de Leads (Brasília Automóveis)
@@ -30,7 +30,7 @@ status: DRAFT
 > **Business Capability:** `customer-relationship-management`  
 > **Scope:** Product (adoção da capacidade de plataforma `SPEC-007` no agente Brasília Automóveis)  
 > **Bounded Context:** CRM & Transbordo de Atendimento (Supporting Subdomain)  
-> **Status:** DRAFT  
+> **Status:** IMPLEMENTED  
 > **Referência de Plataforma:** `SPEC-007` (`paralax-evo-crm` — `transfer_to_mobile_attendant`)
 
 ---
@@ -59,17 +59,17 @@ A concessionária **Brasília Automóveis** não possui mais um operador exclusi
 ## 2. Escopo e Repositórios Afetados
 
 ### paralax-ia/customer-support-vehicles
-- [ ] Expor configurações 12-Factor em `vehicles/config.py`:
+- [x] Expor configurações 12-Factor em `vehicles/config.py`:
   - `ATTENDANT_PHONE_NUMBER: str = Field(default="", validation_alias=AliasChoices("ATTENDANT_PHONE_NUMBER", "VEHICLES_ATTENDANT_PHONE_NUMBER"))`
   - `ENABLE_MOBILE_HANDOFF: bool = Field(default=True, validation_alias="ENABLE_MOBILE_HANDOFF")`
-- [ ] Implementar a tool `transfer_to_mobile_attendant` em `vehicles/tools/handoff.py`, com verificação prévia de `out_of_office` (mesma regra de negócio de `request_human_handoff`) e delegação para `paralax.evo.crm.transfer_to_mobile_attendant`.
-- [ ] Registrar `transfer_to_mobile_attendant` na lista de tools do agente em `vehicles/agent.py` (e exportar em `vehicles/tools/__init__.py` se aplicável).
-- [ ] Atualizar `vehicles/prompts.py` (`INSTRUCTION`, estritamente em inglês) orientando o agente a utilizar `transfer_to_mobile_attendant` nos cenários de transbordo para vendedor, informando o motivo (`reason`) e veículos de interesse (`items_of_interest`).
-- [ ] Criar/atualizar testes unitários em `tests/unit/tools/test_handoff.py` sob TDD com docstrings `Business Rule:`.
+- [x] Implementar a tool `transfer_to_mobile_attendant` em `vehicles/tools/handoff.py`, com verificação prévia de `out_of_office` (mesma regra de negócio de `request_human_handoff`), fallback automático para `request_human_handoff` quando `ENABLE_MOBILE_HANDOFF=false` e delegação para `paralax.evo.crm.transfer_to_mobile_attendant`.
+- [x] Registrar `transfer_to_mobile_attendant` na lista de tools do agente em `vehicles/agent.py` (e exportar em `vehicles/tools/__init__.py` se aplicável).
+- [x] Atualizar `vehicles/prompts.py` (`INSTRUCTION`, estritamente em inglês) orientando o agente a utilizar `transfer_to_mobile_attendant` (com fallback `request_human_handoff`) nos cenários de transbordo para vendedor, informando o motivo (`reason`) e veículos de interesse (`items_of_interest`).
+- [x] Criar/atualizar testes unitários em `tests/unit/tools/test_handoff.py` sob TDD com docstrings `Business Rule:`.
 
 ### paralax-ia/argocd
-- [ ] Adicionar as variáveis de ambiente `ENABLE_MOBILE_HANDOFF` (`"true"`) e `ATTENDANT_PHONE_NUMBER` no manifesto `prod/customer-support-v2-vehicles/patch-env.yaml`.
-- [ ] Garantir integridade dos manifestos com validação Kustomize / testes do repositório `argocd`.
+- [x] Adicionar as variáveis de ambiente `ENABLE_MOBILE_HANDOFF` (`"true"`) e `ATTENDANT_PHONE_NUMBER` no manifesto `prod/customer-support-v2-vehicles/patch-env.yaml`.
+- [x] Garantir integridade dos manifestos com validação Kustomize / testes do repositório `argocd`.
 
 ---
 
@@ -132,7 +132,7 @@ async def transfer_to_mobile_attendant(
 - **Arquivo Local / Fallback:** `vehicles/prompts.py` (constante `INSTRUCTION`)
 - **Papel:** Instrução de sistema do agente Brasília Automóveis
 - **Idioma:** Estritamente em inglês
-- **Ciclo Langfuse:** Atualização do fallback local + publicação em `draft` durante a execução da onda, promovendo para `production` no fechamento (`Gate 5`).
+- **Ciclo Langfuse:** Atualização do fallback local + promoção concluída para `production` na **versão 32** (`vehicles/vehicle_search_agent_instruction`).
 
 ---
 
