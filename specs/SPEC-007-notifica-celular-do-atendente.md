@@ -115,7 +115,8 @@ No entanto, no comércio conversacional via canais digitais (como WhatsApp), qua
     - `ENABLE_MOBILE_HANDOFF: bool = Field(default=True, validation_alias="ENABLE_MOBILE_HANDOFF")`
   - Registrar a ferramenta `transfer_to_mobile_attendant` na lista de ferramentas (`tools`) do `root_agent` em `anero_cafe/agent.py`.
   - Atualizar as instruções da agente em `anero_cafe/prompts.py` (estritamente em inglês):
-    - Instruir o agente a acionar `transfer_to_mobile_attendant` sempre que o cliente manifestar intenção de **compra** de cafés, fechamento de pedidos, entrega, reservas ou solicitação de atendimento humano por celular.
+    - **Restrição Obrigatória de Gatilho (Anti-Transbordo Prematuro):** NÃO acionar `transfer_to_mobile_attendant` quando o cliente apenas manifestar intenção inicial/genérica de compra ou de fazer um pedido (ex.: *"quero comprar café"*, *"quero fazer um pedido"*). O agente deve primeiro conduzir o atendimento completo no varejo (apresentar catálogo/recomendações, coletar café, tamanho, grão ou moagem, sugerir kits, coletar endereço de entrega e forma de pagamento, apresentar o resumo do pedido e obter confirmação explícita do cliente).
+    - Acionar `transfer_to_mobile_attendant` **somente após** o cliente confirmar o resumo do pedido montado (para fechamento/pagamento com a equipe), ou quando o cliente pedir explicitamente para falar com um atendente humano/vendedor ou solicitar exceção comercial.
     - Orientar a apresentar cordialmente a mensagem de confirmação e o link direto do WhatsApp fornecido pela ferramenta.
   - Criar testes unitários em `tests/unit/test_mobile_handoff.py` validando o fluxo conversacional de compra com transbordo para o celular.
 
