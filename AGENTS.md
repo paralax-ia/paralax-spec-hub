@@ -239,7 +239,11 @@ como metodologia de engenharia e execução autônoma de agentes de IA.
 ## Regras de Execução para Agentes de IA:
 1. **Invocação Obrigatória de Skills:** Ao iniciar qualquer tarefa, consulte
    `using-superpowers` (independentemente do runtime/harness) e invoque as skills
-   pertinentes antes de agir ou responder. **Simetria Estrita CLI vs. Agente Direto:**
+   pertinentes antes de agir ou responder. Em qualquer fluxo de spec, `spec-run`,
+   planejamento ou atualização guiada por spec, siga obrigatoriamente a cadeia
+   **`using-superpowers` ➔ `hub-orchestration`** (para garantir descoberta prévia
+   `SPEC-011` anti-duplicação de specs e sincronia de `capabilities/*/capability.yaml`).
+   **Simetria Estrita CLI vs. Agente Direto:**
    não deve haver diferença entre executar o fluxo de `spec` ou `bug` pela CLI
    (`harness spec` / `harness bug`) ou chamando diretamente um agente — todo agente
    operando diretamente DEVE invocar a CLI `harness` para todas as transições de
@@ -256,6 +260,12 @@ como metodologia de engenharia e execução autônoma de agentes de IA.
      (`<spoke>/specs/<spec_id>.md`).
    - **TDD:** Implemente sob TDD estrito com prefixo `Business Rule:` nos testes
      unitários (`tests/unit/`).
+   - **Revisão Pré-PR pela Skill da Linguagem (Obrigatória):** Antes de finalizar
+     qualquer tarefa e abrir um PR, o agente gerador de código DEVE carregar e
+     executar a revisão do próprio diff usando a skill da linguagem do repositório
+     (`fluent-python` e `python-style` para Python; `go-idioms` para Go; `ts-react`
+     para TypeScript/React), além de `tdd-workflow`, `cicd-strictness` e
+     `harness-judge-verification`.
    - **Verificação Contínua:** Execute `just verify` antes de submeter PRs. O feedback
      prescritivo é gerado por `.harness/sensors/format_feedback.sh`.
    - **Sync-Back:** Sincronize qualquer ajuste na sub-spec local de volta ao hub via
