@@ -1,0 +1,148 @@
+---
+spec_id: SPEC-026
+title: "Acesso à Conversa e Resumo no Card de Pipeline via Sistema de Plugins"
+product:
+  - paralax-platform
+capability: customer-relationship-management
+scope: platform
+bounded_context: "CRM (Supporting Subdomain)"
+origin_module: evo-ai-frontend-community
+target_repositories:
+  - repo: paralax-ia/evo-ai-frontend-community
+    wave: 1
+    role: frontend
+  - repo: paralax-ia/anero-cafe-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/customer-support-vehicles
+    wave: 2
+    role: agent
+  - repo: paralax-ia/paralax-support
+    wave: 2
+    role: agent
+prompts:
+  - name: anero_cafe/pipeline_classifier
+    target_repo: paralax-ia/anero-cafe-support
+    file: anero_cafe/pipeline_rules.py
+    symbol: DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE
+    description: "Instrução do classificador de estágio de pipeline do Anero Café para extrair e manter `conversation_summary` em `custom_fields`."
+  - name: vehicles/pipeline_classifier
+    target_repo: paralax-ia/customer-support-vehicles
+    file: vehicles/pipeline_rules.py
+    symbol: DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE
+    description: "Instrução do classificador de estágio de pipeline de Veículos para extrair e manter `conversation_summary` em `custom_fields`."
+  - name: paralax/support/pipeline_classifier
+    target_repo: paralax-ia/paralax-support
+    file: support/pipeline_rules.py
+    symbol: DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE
+    description: "Instrução do classificador de estágio de pipeline do Suporte Paralax para extrair e manter `conversation_summary` em `custom_fields`."
+status: APPROVED
+---
+
+# SPEC-026: Acesso à Conversa e Resumo no Card de Pipeline via Sistema de Plugins
+
+> **Product:** `paralax-platform`  
+> **Business Capability:** `customer-relationship-management`  
+> **Scope:** Platform  
+> **Bounded Context:** CRM (Supporting Subdomain)
+
+## 1. Contexto e Motivação
+Ao entrar em qualquer pipeline no CRM (`evo-ai-frontend-community`) e clicar em um card, a interface abre o modal de detalhes (`EditItemModal`), que não possui ação para acessar a conversa vinculada ao card — o link *"Abrir conversa"* fica oculto apenas no menu `⋮`. Além disso, o card no Kanban exibe apenas a última mensagem crua da conversa, não exibindo o resumo da conversa (`conversation_summary` / `summary` / `order_summary` / `notes`).
+
+Para manter o núcleo community do CRM desacoplado e extensível para todos os clientes e pipelines, esta especificação adota a **arquitetura híbrida de plugins** combinada à padronização do campo `custom_fields.conversation_summary` em todos os agentes com progressão automática de pipeline:
+1. **Onda 1 (`evo-ai-frontend-community`):** Adicionar apenas dois pontos de extensão (`<PluginSlot>`) mínimos e oficiais no core e entregar o botão *"Abrir conversa"* + exibição do resumo via plugin isolado (`registerPlugin`).
+2. **Onda 2 (Agentes com progressão automática de pipeline):** Atualizar `anero-cafe-support`, `customer-support-vehicles` e `paralax-support` para incluir `conversation_summary` em `CUSTOM_FIELD_KEYS` e nos prompts classificadores de pipeline, garantindo que o resumo da conversa seja preenchido e exibido automaticamente nos cards de todos os clientes.
+
+## 2. Escopo e Repositórios Afetados
+
+### `paralax-ia/evo-ai-frontend-community`
+- [x] [Onda 1] Adicionar os novos `SlotId`s `pipeline.card.body` e `pipeline.itemModal.headerActions` em `src/plugin-host/types.ts`.
+- [x] [Onda 1] Montar `<PluginSlot id="pipeline.card.body" />` em `src/pages/Customer/Pipelines/PipelineKanban.tsx` e `<PluginSlot id="pipeline.itemModal.headerActions" />` em `src/components/pipelines/EditItemModal.tsx`.
+- [x] [Onda 1] Criar o plugin isolado `src/plugins/pipelineConversationPlugin.tsx` (registrado em `src/main.tsx`) contendo:
+  - Botão *"Abrir conversa"* no cabeçalho do `EditItemModal` (navegando para `/conversations/:uuid` e fechando o modal).
+  - Exibição do resumo da conversa no card do pipeline (resolvendo `custom_fields.conversation_summary` ➔ `custom_fields.summary` ➔ `custom_fields.order_summary` ➔ `item.notes`) e atalho rápido *"Abrir conversa"* no card.
+- [x] [Onda 1] Cobrir o plugin e os slots com testes unitários (`Vitest` / Testing Library).
+
+### `paralax-ia/anero-cafe-support`
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `anero_cafe/pipeline_rules.py`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `anero_cafe/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) do contexto atual do cliente.
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+
+### `paralax-ia/customer-support-vehicles`
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) do interesse/negociação do cliente.
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+
+### `paralax-ia/paralax-support`
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) da qualificação/atendimento do lead.
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+
+## 3. Contratos de Interface
+
+### `paralax-ia/evo-ai-frontend-community`
+- **`SlotId` (`src/plugin-host/types.ts`):**
+  - `'pipeline.card.body'`: recebe `componentProps = { item: PipelineItem; pipeline?: Pipeline; stage?: PipelineStage; onOpenConversation?: (uuid: string) => void }`.
+  - `'pipeline.itemModal.headerActions'`: recebe `componentProps = { item: PipelineItem; onClose?: () => void; onOpenConversation?: (uuid: string) => void }`.
+- **Resolução do resumo da conversa (`resolveConversationSummary(item: PipelineItem): string | null`):**
+  1. `item.custom_fields?.conversation_summary`
+  2. `item.custom_fields?.summary`
+  3. `item.custom_fields?.order_summary`
+  4. `item.notes`
+  - Retorna `null` se nenhum campo possuir texto não-vazio após `.trim()`.
+
+### `paralax-ia/anero-cafe-support`, `paralax-ia/customer-support-vehicles`, `paralax-ia/paralax-support`
+- **Contrato de `custom_fields`:**
+  - Chave canônica: `conversation_summary: str` (resumo objetivo de 1–2 frases em português, atualizado a cada avaliação/movimentação do pipeline).
+  - Deve estar presente na tupla `CUSTOM_FIELD_KEYS` de `pipeline_rules.py` de cada agente para não ser descartada no filtro de metadados.
+
+### 3.1. Viabilidade Técnica e Compatibilidade de SDKs / APIs Externas
+- **Dependências Externas / SDKs:** Nenhuma nova dependência. `paralax-evo-crm` já envia `custom_fields` em `create_pipeline_item` e `move_pipeline_item`, e o `PipelineItemSerializer` do CRM já retorna `custom_fields` integralmente no payload do Kanban.
+- **Compatibilidade:** Totalmente retrocompatível; quando nenhum plugin está registrado nos novos slots, `<PluginSlot>` renderiza `null`.
+
+### 3.5. Governança de Prompts (SPEC-PROMPT-01)
+- **Prompt 1:** `anero_cafe/pipeline_classifier`
+  - **Repositório:** `paralax-ia/anero-cafe-support`
+  - **Arquivo Local / Fallback:** `anero_cafe/pipeline_rules.py` (`DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE`)
+  - **Papel:** Classificador de estágio de pipeline e extração de `custom_fields` (incluindo `conversation_summary`)
+  - **Idioma:** Estritamente em inglês (instruindo saída do resumo em português para o operador do CRM)
+- **Prompt 2:** `vehicles/pipeline_classifier`
+  - **Repositório:** `paralax-ia/customer-support-vehicles`
+  - **Arquivo Local / Fallback:** `vehicles/pipeline_rules.py` (`DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE`)
+  - **Papel:** Classificador de estágio de pipeline e extração de `custom_fields` (incluindo `conversation_summary`)
+  - **Idioma:** Estritamente em inglês
+- **Prompt 3:** `paralax/support/pipeline_classifier`
+  - **Repositório:** `paralax-ia/paralax-support`
+  - **Arquivo Local / Fallback:** `support/pipeline_rules.py` (`DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE`)
+  - **Papel:** Classificador de estágio de pipeline e extração de `custom_fields` (incluindo `conversation_summary`)
+  - **Idioma:** Estritamente em inglês
+
+## 4. Critérios de Aceitação (Gherkin)
+- **Cenário 1: Acessar a conversa a partir do modal de detalhes do card**
+  - **Dado** um card de pipeline vinculado a uma conversa com `conversation.uuid`
+  - **Quando** o usuário clicar no card (abrindo o `EditItemModal`) e clicar no botão "Abrir conversa"
+  - **Então** o modal deve fechar e a aplicação deve navegar para `/conversations/<uuid>`.
+
+- **Cenário 2: Acessar a conversa diretamente pelo atalho no card do pipeline**
+  - **Dado** um card de pipeline vinculado a uma conversa com `conversation.uuid`
+  - **Quando** o usuário clicar no atalho "Abrir conversa" no card
+  - **Então** a aplicação deve navegar para `/conversations/<uuid>` sem abrir o modal de edição do card.
+
+- **Cenário 3: Exibir o resumo da conversa no card do pipeline**
+  - **Dado** um card de pipeline que possua resumo em `custom_fields.conversation_summary`, `custom_fields.summary`, `custom_fields.order_summary` ou `notes`
+  - **Quando** o card for renderizado no Kanban
+  - **Então** o plugin deve exibir o bloco de resumo da conversa no corpo do card.
+
+- **Cenário 4: Card de lead sem conversa vinculada**
+  - **Dado** um card de pipeline do tipo `contact` (`conversation` ausente ou sem `uuid`)
+  - **Quando** o card ou o modal de detalhes for renderizado
+  - **Então** o botão "Abrir conversa" não deve ser exibido.
+
+- **Cenário 5: Agentes com progressão automática preenchem `conversation_summary`**
+  - **Dado** uma interação atendida por `anero-cafe-support`, `customer-support-vehicles` ou `paralax-support` com `ENABLE_SALES_PIPELINE=true`
+  - **Quando** o classificador de pipeline avaliar a conversa e sincronizar o card no CRM
+  - **Então** `custom_fields["conversation_summary"]` deve ser incluído no payload enviado ao CRM e exibido automaticamente pelo plugin no card do Kanban.
+
+## 5. Plano de Rollout e Compatibilidade
+- **Onda 1:** `evo-ai-frontend-community` (`feat/spec-026-pipeline-conversation-plugin`, PR #6).
+- **Onda 2:** Atualização dos 3 agentes (`anero-cafe-support`, `customer-support-vehicles`, `paralax-support`) com sincronização `draft` ➔ `production` dos 3 prompts no Langfuse SSOT ao concluir a spec.
