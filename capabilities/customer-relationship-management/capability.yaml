@@ -41,6 +41,10 @@ specs:
   title: Transbordo para Celular do Atendente com Resumo Estruturado da Conversa
   status: DRAFT
   spec_path: specs/SPEC-007-notifica-celular-do-atendente.md
+- id: SPEC-028
+  title: Conclusão Rápida de Card no Pipeline com Resolução de Conversa e Filtro de Concluídos
+  status: DRAFT
+  spec_path: specs/SPEC-028-conclusao-card-pipeline-resolucao-conversa.md
 runtime_contracts:
   classes:
   - name: Violation
