@@ -21,7 +21,9 @@ context_map:
   downstream_consumers:
   - duo-dermato-support
   - paralax-support
-specs: []
+specs:
+- spec_id: SPEC-027
+  status: COMPLETED
 runtime_contracts:
   classes:
   - name: AgentModel

@@ -25,7 +25,7 @@ target_repositories:
     wave: 3
     role: gitops
 prompts: []
-status: DRAFT
+status: COMPLETED
 ---
 
 # SPEC-027: Lembretes Proativos de Consulta com Confirmação Interativa (Piloto paralax-support)
