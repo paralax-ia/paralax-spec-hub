@@ -36,7 +36,7 @@ prompts:
     file: support/pipeline_rules.py
     symbol: DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE
     description: "Instrução do classificador de estágio de pipeline do Suporte Paralax para extrair e manter `conversation_summary` em `custom_fields`."
-status: APPROVED
+status: MERGED
 ---
 
 # SPEC-026: Acesso à Conversa e Resumo no Card de Pipeline via Sistema de Plugins
@@ -64,22 +64,22 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 1] Cobrir o plugin e os slots com testes unitários (`Vitest` / Testing Library).
 
 ### `paralax-ia/anero-cafe-support`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `anero_cafe/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `anero_cafe/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, pedido ou dúvida atual do cliente, preservando informações relevantes de `current_notes`.
-- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
+- [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `anero_cafe/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [x] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `anero_cafe/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, pedido ou dúvida atual do cliente, preservando informações relevantes de `current_notes`.
+- [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/customer-support-vehicles`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, interesse ou negociação do cliente, preservando informações relevantes de `current_notes`.
-- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
+- [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [x] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, interesse ou negociação do cliente, preservando informações relevantes de `current_notes`.
+- [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/paralax-support`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, dúvida ou qualificação do lead, preservando informações relevantes de `current_notes`.
-- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
+- [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [x] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, dúvida ou qualificação do lead, preservando informações relevantes de `current_notes`.
+- [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ## 3. Contratos de Interface
 
