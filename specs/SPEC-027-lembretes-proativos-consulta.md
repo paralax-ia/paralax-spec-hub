@@ -21,9 +21,6 @@ target_repositories:
   - repo: paralax-ia/paralax-support
     wave: 2
     role: ai-agent
-  - repo: paralax-ia/evo-bot-runtime
-    wave: 2
-    role: orchestrator
   - repo: paralax-ia/argocd
     wave: 3
     role: gitops
@@ -59,9 +56,13 @@ injetados e o padrão declarativo de envs no `argocd`. A motivação por no-show
 generalização para os agentes de clínica; aqui o objetivo é fechar o ciclo técnico de ponta a ponta.
 
 ### Abordagens Consideradas
-1. **Abordagem 1 (escolhida):** `evo-bot-runtime` como relógio, delegando a execução via A2A ao
-   `paralax-support`, que usa o sub-agente de calendário (A2A já existente) para listar as consultas na
-   janela e o SDK `paralax-evo-crm` para despachar a mensagem interativa.
+1. **Abordagem 1 (escolhida):** Kubernetes `CronJob` reutilizável no `argocd`
+   (`base/appointment-reminder-cronjob/`, `schedule: "*/5 * * * *"`, `concurrencyPolicy: Forbid`)
+   como relógio declarativo, disparando o endpoint de tick do agente (`POST /reminders/tick`) —
+   reutilizável por qualquer agente futuro (`duo-dermato-support`, `customer-support-vehicles`, etc.)
+   via overlay Kustomize, sem alterar o `evo-bot-runtime`. O `paralax-support` usa o sub-agente de
+   calendário (A2A já existente) para listar as consultas na janela e o SDK `paralax-evo-crm` para
+   despachar a mensagem interativa.
 2. **Abordagem 2 (descartada):** Watch/push do Google Calendar (`events.watch`). Descartada por exigir
    canal HTTPS registrado, renovação de canais e novo contrato com o Google — custo desproporcional à
    cadência pretendida (lembrete é agregado, não instantâneo).
@@ -142,21 +143,17 @@ generalização para os agentes de clínica; aqui o objetivo é fechar o ciclo t
 - [ ] [Onda 2] Testes unitários (`Business Rule:`) para: duas janelas, dedupe, clique em cada botão e
       fallback de texto quando a interação falhar.
 
-### `paralax-ia/evo-bot-runtime` (Onda 2)
-- [ ] [Onda 2] `ReminderPoller` em Go: ticker configurável (`REMINDER_TICK_SECONDS`, default `300`)
-      que invoca o `paralax-support` via A2A para executar a varredura de janelas.
-- [ ] [Onda 2] Lock distribuído (Redis SETNX) para evitar execução concorrente entre réplicas.
-- [ ] [Onda 2] Teste unitário do ticker e do lock.
-
 ### `paralax-ia/argocd` (Onda 3)
+- [ ] [Onda 3] Criar base Kustomize reutilizável `base/appointment-reminder-cronjob/` (`cronjob.yaml` +
+      `kustomization.yaml`) com `schedule: "*/5 * * * *"`, `concurrencyPolicy: Forbid` e envio de
+      `POST $(AGENT_REMINDER_URL)` para qualquer agente que adote lembretes proativos.
 - [ ] [Onda 3] Em `base/paralax-support/deployment.yaml`: `ENABLE_APPOINTMENT_REMINDERS`,
       `REMINDER_WINDOWS_HOURS: "24,2"`, `REMINDER_DEDUPE_TTL_HOURS: "48"`.
 - [ ] [Onda 3] Em `prod/paralax-support/patch-env.yaml`: override dos valores acima, no mesmo padrão
       de `ENABLE_AUDIO_SUPPORT` / `AUDIO_MODEL`.
-- [ ] [Onda 3] Em `base/evo-bot-runtime` e `prod/evo-bot-runtime`: `REMINDER_TICK_SECONDS: "300"`.
-- [ ] [Onda 3] `prod/paralax-support/kustomization.yaml`: subir a tag da imagem para a versão nova e
-      limpar a duplicidade atual de entradas em `images` (hoje há duas entradas para o mesmo registry,
-      `latest` e `v0.4.5`).
+- [ ] [Onda 3] Em `prod/paralax-support/kustomization.yaml`: incluir `../../base/appointment-reminder-cronjob`
+      com patch de nome e `AGENT_REMINDER_URL=http://paralax-support:8080/reminders/tick`, e limpar a
+      duplicidade atual de entradas em `images` (`latest` e `v0.4.5`).
 
 ## 3. Contratos de Interface
 
