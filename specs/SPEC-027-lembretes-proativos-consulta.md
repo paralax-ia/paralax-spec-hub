@@ -108,14 +108,18 @@ generalização para os agentes de clínica; aqui o objetivo é fechar o ciclo t
       (default conservador) para limitar o fan-out por agenda.
 
 ### `paralax-ia/paralax-evo-crm` (Onda 1)
-- [ ] [Onda 1] Adicionar `send_interactive_message(context_id, text, items, sender_id, sender_type='AgentBot')`
+- [x] [Onda 1] Adicionar `send_interactive_message(context_id, text, items, sender_id, sender_type='AgentBot')`
       em `paralax/evo/crm/client.py`, enviando `content_type: "input_select"` e
       `content_attributes: {"items": [{"title", "value"}]}` no payload de
-      `POST /api/v1/conversations/{context_id}/messages`. Hoje `send_message` envia apenas
-      `{content, message_type, sender_type, sender_id}` — sem `content_attributes`.
-- [ ] [Onda 1] Expor `ChatButton(title, value)` em `paralax/evo/crm/models.py` e validar localmente o
+      `POST /api/v1/conversations/{context_id}/messages`.
+- [x] [Onda 1] Expor `ChatButton(title, value)` em `paralax/evo/crm/models.py` e validar localmente o
       limite de 3 itens (acima disso o provider converte para lista).
-- [ ] [Onda 1] Teste unitário (`Business Rule:`) do payload; `send_message` existente permanece inalterado.
+- [x] [Onda 1] Centralizar no SDK (`paralax/evo/crm/client.py`): `get_contact_conversations(contact_id, status='all')`
+      (`GET /api/v1/conversations` com `Accept: application/json`), `get_active_conversation_by_phone(phone_number)`
+      e `send_interactive_with_fallback(...)`.
+- [x] [Onda 1] Generalizar em `paralax/evo/crm/reminders.py`: `ReminderScheduler`, `parse_reminder_selection`,
+      `before_agent_reminder_callback` e `create_reminders_router(config, crm_client)` reutilizáveis por qualquer agente.
+- [x] [Onda 1] Testes unitários (`Business Rule:`) completos; `send_message` existente permanece inalterado.
 
 ### `paralax-ia/evo-ai-crm-community` (Onda 1)
 - [ ] [Onda 1] Confirmar que `MessagesController#create` + `Messages::MessageBuilder` aceitam
