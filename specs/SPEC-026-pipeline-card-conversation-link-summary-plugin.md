@@ -47,11 +47,11 @@ status: APPROVED
 > **Bounded Context:** CRM (Supporting Subdomain)
 
 ## 1. Contexto e Motivação
-Ao entrar em qualquer pipeline no CRM (`evo-ai-frontend-community`) e clicar em um card, a interface abre o modal de detalhes (`EditItemModal`), que não possui ação para acessar a conversa vinculada ao card — o link *"Abrir conversa"* fica oculto apenas no menu `⋮`. Além disso, o card no Kanban exibe apenas a última mensagem crua da conversa, não exibindo o resumo da conversa (`conversation_summary` / `summary` / `order_summary` / `notes`).
+Ao entrar em qualquer pipeline no CRM (`evo-ai-frontend-community`) e clicar em um card, a interface abre o modal de detalhes (`EditItemModal`), que não possui ação para acessar a conversa vinculada ao card — o link *"Abrir conversa"* fica oculto apenas no menu `⋮`. Além disso, os cards entram no pipeline sem qualificação da demanda do lead: `ensure_conversation_in_pipeline` cria o card com o campo **"Observações"** (`item.notes`) vazio, e `move_pipeline_item` só era chamado em trocas de estágio enviando apenas `classification.reason` (motivo da troca de etapa), sem registrar o pedido, dúvida ou demanda do cliente.
 
-Para manter o núcleo community do CRM desacoplado e extensível para todos os clientes e pipelines, esta especificação adota a **arquitetura híbrida de plugins** combinada à padronização do campo `custom_fields.conversation_summary` em todos os agentes com progressão automática de pipeline:
+Para manter o núcleo community do CRM desacoplado e extensível para todos os clientes e pipelines, esta especificação adota a **arquitetura híbrida de plugins** combinada à padronização da qualificação da demanda em `item.notes` (**"Observações"**) e `custom_fields.conversation_summary` em todos os agentes com progressão automática de pipeline:
 1. **Onda 1 (`evo-ai-frontend-community`):** Adicionar apenas dois pontos de extensão (`<PluginSlot>`) mínimos e oficiais no core e entregar o botão *"Abrir conversa"* + exibição do resumo via plugin isolado (`registerPlugin`).
-2. **Onda 2 (Agentes com progressão automática de pipeline):** Atualizar `anero-cafe-support`, `customer-support-vehicles` e `paralax-support` para incluir `conversation_summary` em `CUSTOM_FIELD_KEYS` e nos prompts classificadores de pipeline, garantindo que o resumo da conversa seja preenchido e exibido automaticamente nos cards de todos os clientes.
+2. **Onda 2 (Agentes com progressão automática de pipeline):** Atualizar `anero-cafe-support`, `customer-support-vehicles` e `paralax-support` para incluir `conversation_summary` em `CUSTOM_FIELD_KEYS`, passar o conteúdo atual de `item.notes` ao classificador LLM para consolidação incremental e gravar a qualificação da demanda tanto em `notes` (**"Observações"**) quanto em `custom_fields.conversation_summary` — inclusive quando o card permanece no mesmo estágio (ex.: entrada no pipeline ou novas mensagens de qualificação).
 
 ## 2. Escopo e Repositórios Afetados
 
@@ -64,19 +64,22 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 1] Cobrir o plugin e os slots com testes unitários (`Vitest` / Testing Library).
 
 ### `paralax-ia/anero-cafe-support`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `anero_cafe/pipeline_rules.py`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `anero_cafe/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) do contexto atual do cliente.
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `anero_cafe/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `anero_cafe/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, pedido ou dúvida atual do cliente, preservando informações relevantes de `current_notes`.
+- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/customer-support-vehicles`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) do interesse/negociação do cliente.
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, interesse ou negociação do cliente, preservando informações relevantes de `current_notes`.
+- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/paralax-support`
-- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py`.
-- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a preencher `custom_fields.conversation_summary` com um resumo conciso (1–2 frases em português) da qualificação/atendimento do lead.
-- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando que `conversation_summary` é preservado em `custom_fields` na criação/movimentação do card.
+- [ ] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
+- [ ] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, dúvida ou qualificação do lead, preservando informações relevantes de `current_notes`.
+- [ ] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
+- [ ] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ## 3. Contratos de Interface
 
@@ -92,9 +95,13 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
   - Retorna `null` se nenhum campo possuir texto não-vazio após `.trim()`.
 
 ### `paralax-ia/anero-cafe-support`, `paralax-ia/customer-support-vehicles`, `paralax-ia/paralax-support`
-- **Contrato de `custom_fields`:**
-  - Chave canônica: `conversation_summary: str` (resumo objetivo de 1–2 frases em português, atualizado a cada avaliação/movimentação do pipeline).
+- **Contrato de `notes` ("Observações") e `custom_fields`:**
+  - Chave canônica: `conversation_summary: str` (resumo objetivo de 1–2 frases em português descrevendo o pedido, dúvida ou demanda do cliente, consolidando `current_notes` quando já existir).
   - Deve estar presente na tupla `CUSTOM_FIELD_KEYS` de `pipeline_rules.py` de cada agente para não ser descartada no filtro de metadados.
+  - **Sincronização de `item.notes` ("Observações"):**
+    - Quando `stage_changed` for `True` **ou** `conversation_summary` for não-vazio e diferente do `item.notes` atual (comparação normalizada com `.strip()`), o agente deve chamar `crm_api.move_pipeline_item(...)` usando o `target_stage.id` (se houve troca de etapa) ou o `item.pipeline_stage_id` atual (se permaneceu na mesma etapa).
+    - O parâmetro `notes` enviado ao CRM deve receber `conversation_summary` (usando `classification.reason` apenas como fallback caso `conversation_summary` venha vazio em uma troca de estágio).
+    - Se nem o estágio nem o resumo mudaram, nenhuma chamada `PATCH` redundante deve ser enviada ao CRM.
 
 ### 3.1. Viabilidade Técnica e Compatibilidade de SDKs / APIs Externas
 - **Dependências Externas / SDKs:** Nenhuma nova dependência. `paralax-evo-crm` já envia `custom_fields` em `create_pipeline_item` e `move_pipeline_item`, e o `PipelineItemSerializer` do CRM já retorna `custom_fields` integralmente no payload do Kanban.
@@ -138,10 +145,15 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
   - **Quando** o card ou o modal de detalhes for renderizado
   - **Então** o botão "Abrir conversa" não deve ser exibido.
 
-- **Cenário 5: Agentes com progressão automática preenchem `conversation_summary`**
+- **Cenário 5: Agentes com progressão automática qualificam a demanda em `Observações` (`notes`) e `conversation_summary`**
   - **Dado** uma interação atendida por `anero-cafe-support`, `customer-support-vehicles` ou `paralax-support` com `ENABLE_SALES_PIPELINE=true`
-  - **Quando** o classificador de pipeline avaliar a conversa e sincronizar o card no CRM
-  - **Então** `custom_fields["conversation_summary"]` deve ser incluído no payload enviado ao CRM e exibido automaticamente pelo plugin no card do Kanban.
+  - **Quando** o classificador de pipeline avaliar a conversa (mesmo que o card permaneça no estágio inicial sem mudar de etapa)
+  - **Então** `notes` ("Observações") e `custom_fields["conversation_summary"]` devem ser atualizados no CRM com o resumo consolidado da demanda do cliente e exibidos automaticamente no card do Kanban.
+
+- **Cenário 6: Consolidação incremental sem chamadas redundantes**
+  - **Dado** um card de pipeline que já possui `notes` preenchido
+  - **Quando** o cliente envia uma nova mensagem que não altera nem o estágio nem a qualificação da demanda
+  - **Então** o agente não deve disparar chamada `PATCH` redundante ao CRM.
 
 ## 5. Plano de Rollout e Compatibilidade
 - **Onda 1:** `evo-ai-frontend-community` (`feat/spec-026-pipeline-conversation-plugin`, PR #6).
