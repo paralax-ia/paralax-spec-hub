@@ -13,3 +13,4 @@ capabilities:
   - "conversational-ai-agent"
   - "customer-relationship-management"
   - "omnichannel-messaging"
+  - "appointment-scheduling"
