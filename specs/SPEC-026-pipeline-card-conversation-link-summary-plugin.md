@@ -20,6 +20,9 @@ target_repositories:
   - repo: paralax-ia/paralax-support
     wave: 2
     role: agent
+  - repo: paralax-ia/evo-ai-crm-community
+    wave: 3
+    role: backend
 prompts:
   - name: anero_cafe/pipeline_classifier
     target_repo: paralax-ia/anero-cafe-support
@@ -69,17 +72,32 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
+### `paralax-ia/evo-ai-crm-community`
+- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
+
 ### `paralax-ia/customer-support-vehicles`
 - [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
 - [x] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `vehicles/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, interesse ou negociação do cliente, preservando informações relevantes de `current_notes`.
 - [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
+### `paralax-ia/evo-ai-crm-community`
+- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
+
 ### `paralax-ia/paralax-support`
 - [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
 - [x] [Onda 2] Atualizar `DEFAULT_STAGE_CLASSIFICATION_PROMPT_TEMPLATE` (e sincronizar `paralax/support/pipeline_classifier` no Langfuse) instruindo o LLM a consolidar em `custom_fields.conversation_summary` um resumo objetivo (1–2 frases em português) da demanda, dúvida ou qualificação do lead, preservando informações relevantes de `current_notes`.
 - [x] [Onda 2] Atualizar `after_agent_pipeline_callback` (e `sync_conversation_pipeline`) para sincronizar `notes` (**"Observações"**) e `custom_fields.conversation_summary` via `move_pipeline_item` tanto na mudança de estágio quanto quando houver novo resumo/qualificação no mesmo estágio (evitando `PATCH` redundante quando nada mudou).
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
+
+### `paralax-ia/evo-ai-crm-community`
+- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
 
 ## 3. Contratos de Interface
 
@@ -103,8 +121,13 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
     - O parâmetro `notes` enviado ao CRM deve receber `conversation_summary` (usando `classification.reason` apenas como fallback caso `conversation_summary` venha vazio em uma troca de estágio).
     - Se nem o estágio nem o resumo mudaram, nenhuma chamada `PATCH` redundante deve ser enviada ao CRM.
 
+### `paralax-ia/evo-ai-crm-community`
+- **Contrato de `PipelineItemSerializer.serialize`:**
+  - Deve retornar a chave `:notes` (`String | nil`) preenchida com o `notes` do `PipelineStageMovement` mais recente do item (quando presente).
+  - Em coleções (`serialize_collection` e `PipelineSerializer`), deve utilizar batch loading via `PipelineItemSerializer.latest_notes_for(items)` em uma única consulta SQL (`DISTINCT ON (pipeline_item_id)` ordenado por `created_at DESC, id DESC`), evitando queries N+1.
+
 ### 3.1. Viabilidade Técnica e Compatibilidade de SDKs / APIs Externas
-- **Dependências Externas / SDKs:** Nenhuma nova dependência. `paralax-evo-crm` já envia `custom_fields` em `create_pipeline_item` e `move_pipeline_item`, e o `PipelineItemSerializer` do CRM já retorna `custom_fields` integralmente no payload do Kanban.
+- **Dependências Externas / SDKs:** Nenhuma nova dependência. `paralax-evo-crm` já envia `notes` e `custom_fields` em `move_pipeline_item` e aceita `notes` via `ConfigDict(extra="allow")` no `PipelineItem`. O backend Rails já persiste `notes` em `stage_movements` via `persist_notes`, bastando projetá-lo em `PipelineItemSerializer` para fechar o ciclo de leitura no `EditItemModal` e nos agentes.
 - **Compatibilidade:** Totalmente retrocompatível; quando nenhum plugin está registrado nos novos slots, `<PluginSlot>` renderiza `null`.
 
 ### 3.5. Governança de Prompts (SPEC-PROMPT-01)
