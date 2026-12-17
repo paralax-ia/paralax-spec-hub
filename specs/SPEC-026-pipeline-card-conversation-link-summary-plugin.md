@@ -73,9 +73,9 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/evo-ai-crm-community`
-- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
-- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
-- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
+- [x] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [x] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [x] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
 
 ### `paralax-ia/customer-support-vehicles`
 - [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `vehicles/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
@@ -84,9 +84,9 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/evo-ai-crm-community`
-- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
-- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
-- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
+- [x] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [x] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [x] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
 
 ### `paralax-ia/paralax-support`
 - [x] [Onda 2] Incluir `"conversation_summary"` em `CUSTOM_FIELD_KEYS` em `support/pipeline_rules.py` e aceitar `current_notes: str = ""` em `classify_pipeline_stage_with_llm` / `build_stage_classification_prompt`.
@@ -95,9 +95,9 @@ Para manter o núcleo community do CRM desacoplado e extensível para todos os c
 - [x] [Onda 2] Cobrir com testes unitários (`Business Rule:`) validando preenchimento de `notes` e `conversation_summary` na entrada/mesmo estágio, consolidação incremental e mudança de estágio.
 
 ### `paralax-ia/evo-ai-crm-community`
-- [ ] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
-- [ ] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
-- [ ] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
+- [x] [Onda 3] Adicionar `latest_notes_for(items)` em `app/serializers/pipeline_item_serializer.rb` (batch query sem N+1 sobre `pipeline_stage_movements`) e expor `:notes` em `PipelineItemSerializer.serialize` e `serialize_collection`.
+- [x] [Onda 3] Pré-carregar `notes_by_item = PipelineItemSerializer.latest_notes_for(active_items)` em `app/serializers/pipeline_serializer.rb` para manter `GET /api/v1/pipelines/:id` sem N+1.
+- [x] [Onda 3] Cobrir serialização de `notes` (unitária e batch) com testes RSpec.
 
 ## 3. Contratos de Interface
 
