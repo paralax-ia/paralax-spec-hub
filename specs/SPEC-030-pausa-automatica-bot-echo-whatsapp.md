@@ -11,11 +11,23 @@ target_repositories:
   - repo: paralax-ia/paralax-evo-crm
     wave: 1
     role: library
-  - repo: paralax-ia/argocd
+  - repo: paralax-ia/customer-support-vehicles
     wave: 2
+    role: agent
+  - repo: paralax-ia/duo-dermato-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/anero-cafe-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/paralax-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/argocd
+    wave: 3
     role: gitops
 prompts: []
-status: DRAFT
+status: APPROVED
 ---
 
 # SPEC-030: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence) com Reativação por Inatividade
@@ -47,22 +59,38 @@ Esta especificação define uma solução **100% contida na camada própria da P
 ## 2. Escopo e Repositórios Afetados
 
 ### paralax-ia/paralax-evo-crm
-- [ ] [Onda 1] Adicionar métodos no `CRMAPIClient` (`client.py`):
+- [x] [Onda 1] Adicionar métodos no `CRMAPIClient` (`client.py`):
   - `ensure_account_webhook(account_id, url, subscriptions=["message_created"])` para registro/atualização idempotente via `GET/POST/PUT /api/v1/accounts/{account_id}/webhooks`.
   - `get_inbox_agent_bot(account_id, inbox_id)` consultando `GET /api/v1/accounts/{account_id}/inboxes/{inbox_id}/agent_bot`.
   - `get_conversation_status(account_id, conversation_id)` para verificar o status atual antes da reativação automática.
-- [ ] [Onda 1] Criar módulo dedicado `paralax/evo/crm/echo_pause.py` com:
+- [x] [Onda 1] Criar módulo dedicado `paralax/evo/crm/echo_pause.py` com:
   - Validador fail-closed de propriedade de canal (`InboxOwnershipValidator`) com cache curto por `inbox_id` (`CRM_ECHO_INBOX_CACHE_TTL_SECONDS`).
   - Handler do evento `message_created` (`EchoPauseHandler`) com filtro estrito (`message_type == "outgoing"`, `content_attributes.whatsapp_echo_message is True`, `conversation.status == "pending"`).
   - Gerenciador de timer de inatividade no Redis (`EchoPauseScheduler`) com *sliding window* (`crm_echo_pause:{account_id}:{conversation_id}`) e worker assíncrono de reativação (`open` ➔ `pending`).
-- [ ] [Onda 1] Integrar no `router.py` (quando `register_in_crm=True` e `CRM_ECHO_PAUSE_ENABLED=true`):
+- [x] [Onda 1] Integrar no `router.py` (quando `register_in_crm=True` e `CRM_ECHO_PAUSE_ENABLED=true`):
   - Registrar rota `POST {prefix}/webhooks/crm-echo`.
   - Executar `ensure_account_webhook` no startup do agente (junto à rotina de registro do bot).
   - Iniciar/encerrar o loop de monitoramento de expiração no ciclo de vida (`lifespan`) do FastAPI.
-- [ ] [Onda 1] Criar suíte completa de testes unitários TDD (`tests/unit/test_echo_pause.py`) com docstrings `Business Rule:` cobrindo todos os cenários de isolamento de canal, fail-closed, sliding window e reativação.
+- [x] [Onda 1] Criar suíte completa de testes unitários TDD (`tests/unit/test_echo_pause.py`) com docstrings `Business Rule:` cobrindo todos os cenários de isolamento de canal, fail-closed, sliding window e reativação.
+
+### paralax-ia/customer-support-vehicles
+- [x] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh` (migrando o registro para o ciclo de startup do `paralax-evo-crm`).
+
+### paralax-ia/duo-dermato-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
+
+### paralax-ia/anero-cafe-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
+
+### paralax-ia/paralax-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
 
 ### paralax-ia/argocd
-- [ ] [Onda 2] Externalizar declarativamente nos manifestos dos agentes (12-Factor, proibido hardcode):
+- [ ] [Onda 3] Externalizar declarativamente nos manifestos dos agentes (12-Factor, proibido hardcode) **após** a migração dos agentes na Onda 2:
   - `CRM_ECHO_PAUSE_ENABLED` (`"true"` / `"false"`, default `"false"`).
   - `CRM_ECHO_PAUSE_TTL_SECONDS` (ex.: `"1800"` para 30 minutos).
   - `CRM_ECHO_INBOX_CACHE_TTL_SECONDS` (ex.: `"60"`).
@@ -124,6 +152,18 @@ Para um evento com `inbox.id = X`, o agente **SÓ** pode alterar o status da con
   - Quando `now >= expires_at`: o worker consulta o status atual da conversa no CRM.
     - Se `status == "open"`: chama `toggle_conversation_status(..., status="pending")` e remove a chave do Redis.
     - Se `status != "open"` (ex.: `"resolved"`, `"snoozed"`, `"pending"`): **não altera o status** e remove a chave do Redis.
+
+### paralax-ia/customer-support-vehicles
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/duo-dermato-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/anero-cafe-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/paralax-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
 
 ### paralax-ia/argocd
 - Adicionar as env vars `CRM_ECHO_PAUSE_ENABLED`, `CRM_ECHO_PAUSE_TTL_SECONDS`, `CRM_ECHO_INBOX_CACHE_TTL_SECONDS` e `CRM_ECHO_WEBHOOK_BASE_URL` nos `ConfigMap` / `Deployment` dos agentes habilitados.
@@ -214,5 +254,6 @@ Para um evento com `inbox.id = X`, o agente **SÓ** pode alterar o status da con
 
 ## 5. Plano de Rollout e Compatibilidade
 
-1. **Onda 1 (`paralax-evo-crm`):** Implementar em branch dedicada com TDD (`just verify` 100% verde), abrir PR e publicar versão **MINOR** (ex.: `0.X.0`) no Artifact Registry. Como `CRM_ECHO_PAUSE_ENABLED` tem default `"false"`, a mudança é 100% retrocompatível.
-2. **Onda 2 (Agentes + `argocd`):** Atualizar a versão de `paralax-evo-crm` nos agentes que operam com WhatsApp Cloud API Oficial (Coexistence) e habilitar `CRM_ECHO_PAUSE_ENABLED="true"` + `CRM_ECHO_PAUSE_TTL_SECONDS` nos manifestos do `argocd`.
+1. **Onda 1 (`paralax-evo-crm`):** Implementar em branch dedicada com TDD (`just verify` 100% verde) o registro automático do bot (`BotRegistrationLifecycle`) e do webhook de echo (`EchoPauseLifecycle`), abrir PR e publicar versão **MINOR** no Artifact Registry. Como `CRM_ECHO_PAUSE_ENABLED` tem default `"false"`, a mudança é 100% retrocompatível.
+2. **Onda 2 (Agentes):** Atualizar `paralax-evo-crm` (`>=0.2.37`) nos 4 agentes (`customer-support-vehicles`, `duo-dermato-support`, `anero-cafe-support`, `paralax-support`) e remover o registro legado de bot do `scripts/entrypoint.sh`.
+3. **Onda 3 (`argocd`):** Somente após os agentes da Onda 2 estarem atualizados e publicados, habilitar `CRM_ECHO_PAUSE_ENABLED="true"` + `CRM_ECHO_PAUSE_TTL_SECONDS` nos manifestos do `argocd`.
