@@ -20,6 +20,16 @@ ubiquitous_language:
   OutOfOffice: Condição de negócio em que a organização está fora do horário de expediente
     comercial.
   HealthStatus: Estado de conectividade e disponibilidade operacional do CRM.
+  Imutabilidade: '`sortPipelineItems` nunca muta o array `items` recebido.'
+  Plano de Fallback Arquitetural: Caso o plugin não esteja registrado, `sortDirection`
+    permanece `'default'` e o Kanban mantém o comportamento original sem regressão.
+  Versionamento SemVer: '`MINOR` em `evo-ai-frontend-community` (adição retrocompatível
+    de `SlotId` e plugin isolado).'
+  Compatibilidade: 100% retrocompatível; sem migrações de banco ou alterações na API
+    Rails (`evo-ai-crm-community`).
+  Rollout: Implementação em Onda 1 (`evo-ai-frontend-community`) com TDD (`Vitest`),
+    validação completa via `just verify` / `npm run test` + `npm run build` e entrega
+    via PR + pipeline GitOps padrão.
 context_map:
   upstream_authoritative: evo-ai-crm-community
   sdk_layer: paralax-evo-crm
@@ -42,9 +52,13 @@ specs:
   status: DRAFT
   spec_path: specs/SPEC-007-notifica-celular-do-atendente.md
 - id: SPEC-028
-  title: Conclusão Rápida de Card no Pipeline com Resolução de Conversa e Filtro de Concluídos
+  title: Conclusão Rápida de Card no Pipeline com Resolução de Conversa e Filtro de
+    Concluídos
   status: MERGED
   spec_path: specs/SPEC-028-conclusao-card-pipeline-resolucao-conversa.md
+- spec_id: SPEC-029
+  title: Ordenação de Cards por Data nas Colunas do Pipeline via Sistema de Plugins
+  status: APPROVED
 runtime_contracts:
   classes:
   - name: Violation
