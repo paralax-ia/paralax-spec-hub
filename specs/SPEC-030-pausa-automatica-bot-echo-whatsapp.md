@@ -59,23 +59,23 @@ Esta especificação define uma solução **100% contida na camada própria da P
 ## 2. Escopo e Repositórios Afetados
 
 ### paralax-ia/paralax-evo-crm
-- [ ] [Onda 1] Adicionar métodos no `CRMAPIClient` (`client.py`):
+- [x] [Onda 1] Adicionar métodos no `CRMAPIClient` (`client.py`):
   - `ensure_account_webhook(account_id, url, subscriptions=["message_created"])` para registro/atualização idempotente via `GET/POST/PUT /api/v1/accounts/{account_id}/webhooks`.
   - `get_inbox_agent_bot(account_id, inbox_id)` consultando `GET /api/v1/accounts/{account_id}/inboxes/{inbox_id}/agent_bot`.
   - `get_conversation_status(account_id, conversation_id)` para verificar o status atual antes da reativação automática.
-- [ ] [Onda 1] Criar módulo dedicado `paralax/evo/crm/echo_pause.py` com:
+- [x] [Onda 1] Criar módulo dedicado `paralax/evo/crm/echo_pause.py` com:
   - Validador fail-closed de propriedade de canal (`InboxOwnershipValidator`) com cache curto por `inbox_id` (`CRM_ECHO_INBOX_CACHE_TTL_SECONDS`).
   - Handler do evento `message_created` (`EchoPauseHandler`) com filtro estrito (`message_type == "outgoing"`, `content_attributes.whatsapp_echo_message is True`, `conversation.status == "pending"`).
   - Gerenciador de timer de inatividade no Redis (`EchoPauseScheduler`) com *sliding window* (`crm_echo_pause:{account_id}:{conversation_id}`) e worker assíncrono de reativação (`open` ➔ `pending`).
-- [ ] [Onda 1] Integrar no `router.py` (quando `register_in_crm=True` e `CRM_ECHO_PAUSE_ENABLED=true`):
+- [x] [Onda 1] Integrar no `router.py` (quando `register_in_crm=True` e `CRM_ECHO_PAUSE_ENABLED=true`):
   - Registrar rota `POST {prefix}/webhooks/crm-echo`.
   - Executar `ensure_account_webhook` no startup do agente (junto à rotina de registro do bot).
   - Iniciar/encerrar o loop de monitoramento de expiração no ciclo de vida (`lifespan`) do FastAPI.
-- [ ] [Onda 1] Criar suíte completa de testes unitários TDD (`tests/unit/test_echo_pause.py`) com docstrings `Business Rule:` cobrindo todos os cenários de isolamento de canal, fail-closed, sliding window e reativação.
+- [x] [Onda 1] Criar suíte completa de testes unitários TDD (`tests/unit/test_echo_pause.py`) com docstrings `Business Rule:` cobrindo todos os cenários de isolamento de canal, fail-closed, sliding window e reativação.
 
 ### paralax-ia/customer-support-vehicles
-- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
-- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh` (migrando o registro para o ciclo de startup do `paralax-evo-crm`).
+- [x] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh` (migrando o registro para o ciclo de startup do `paralax-evo-crm`).
 
 ### paralax-ia/duo-dermato-support
 - [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
