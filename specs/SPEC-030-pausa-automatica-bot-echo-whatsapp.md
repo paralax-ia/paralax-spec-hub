@@ -27,7 +27,7 @@ target_repositories:
     wave: 3
     role: gitops
 prompts: []
-status: APPROVED
+status: COMPLETED
 ---
 
 # SPEC-030: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence) com Reativação por Inatividade
@@ -78,19 +78,19 @@ Esta especificação define uma solução **100% contida na camada própria da P
 - [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh` (migrando o registro para o ciclo de startup do `paralax-evo-crm`).
 
 ### paralax-ia/duo-dermato-support
-- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
-- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
+- [x] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
 
 ### paralax-ia/anero-cafe-support
-- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
-- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
+- [x] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
 
 ### paralax-ia/paralax-support
-- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
-- [ ] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
+- [x] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.37`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o registro automático do bot e do webhook de echo no startup do FastAPI (`POST {prefix}/webhooks/crm-echo`).
+- [x] [Onda 2] Remover a chamada legada de registro do bot (`crm_register_bot.sh`) do `scripts/entrypoint.sh`.
 
 ### paralax-ia/argocd
-- [ ] [Onda 3] Externalizar declarativamente nos manifestos dos agentes (12-Factor, proibido hardcode) **após** a migração dos agentes na Onda 2:
+- [x] [Onda 3] Externalizar declarativamente nos manifestos dos agentes (12-Factor, proibido hardcode) **após** a migração dos agentes na Onda 2:
   - `CRM_ECHO_PAUSE_ENABLED` (`"true"` / `"false"`, default `"false"`).
   - `CRM_ECHO_PAUSE_TTL_SECONDS` (ex.: `"1800"` para 30 minutos).
   - `CRM_ECHO_INBOX_CACHE_TTL_SECONDS` (ex.: `"60"`).

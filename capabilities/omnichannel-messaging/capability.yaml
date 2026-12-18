@@ -45,7 +45,7 @@ context_map:
   - paralax-support
 specs:
 - id: SPEC-030
-  status: APPROVED
+  status: COMPLETED
   title: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence)
     com Reativação por Inatividade
 - spec_id: SPEC-030
