@@ -11,6 +11,18 @@ target_repositories:
   - repo: paralax-ia/paralax-evo-crm
     wave: 1
     role: library
+  - repo: paralax-ia/customer-support-vehicles
+    wave: 2
+    role: agent
+  - repo: paralax-ia/duo-dermato-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/anero-cafe-support
+    wave: 2
+    role: agent
+  - repo: paralax-ia/paralax-support
+    wave: 2
+    role: agent
   - repo: paralax-ia/argocd
     wave: 2
     role: gitops
@@ -60,6 +72,18 @@ Esta especificação define uma solução **100% contida na camada própria da P
   - Executar `ensure_account_webhook` no startup do agente (junto à rotina de registro do bot).
   - Iniciar/encerrar o loop de monitoramento de expiração no ciclo de vida (`lifespan`) do FastAPI.
 - [ ] [Onda 1] Criar suíte completa de testes unitários TDD (`tests/unit/test_echo_pause.py`) com docstrings `Business Rule:` cobrindo todos os cenários de isolamento de canal, fail-closed, sliding window e reativação.
+
+### paralax-ia/customer-support-vehicles
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/duo-dermato-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/anero-cafe-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/paralax-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
 
 ### paralax-ia/argocd
 - [ ] [Onda 2] Externalizar declarativamente nos manifestos dos agentes (12-Factor, proibido hardcode):
@@ -124,6 +148,18 @@ Para um evento com `inbox.id = X`, o agente **SÓ** pode alterar o status da con
   - Quando `now >= expires_at`: o worker consulta o status atual da conversa no CRM.
     - Se `status == "open"`: chama `toggle_conversation_status(..., status="pending")` e remove a chave do Redis.
     - Se `status != "open"` (ex.: `"resolved"`, `"snoozed"`, `"pending"`): **não altera o status** e remove a chave do Redis.
+
+### paralax-ia/customer-support-vehicles
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/duo-dermato-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/anero-cafe-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
+
+### paralax-ia/paralax-support
+- [ ] [Onda 2] Atualizar dependência `paralax-evo-crm` (`>=0.2.36`) via `uv lock --upgrade-package paralax-evo-crm && uv sync` para habilitar o endpoint `POST {prefix}/webhooks/crm-echo`.
 
 ### paralax-ia/argocd
 - Adicionar as env vars `CRM_ECHO_PAUSE_ENABLED`, `CRM_ECHO_PAUSE_TTL_SECONDS`, `CRM_ECHO_INBOX_CACHE_TTL_SECONDS` e `CRM_ECHO_WEBHOOK_BASE_URL` nos `ConfigMap` / `Deployment` dos agentes habilitados.
