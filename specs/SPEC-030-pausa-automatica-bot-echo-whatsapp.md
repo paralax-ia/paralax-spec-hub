@@ -15,7 +15,7 @@ target_repositories:
     wave: 2
     role: gitops
 prompts: []
-status: DRAFT
+status: APPROVED
 ---
 
 # SPEC-030: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence) com Reativação por Inatividade

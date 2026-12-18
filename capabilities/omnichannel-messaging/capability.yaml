@@ -20,6 +20,21 @@ ubiquitous_language:
     de um mesmo usuário.
   DispatchPipeline: Pipeline de despacho que encaminha mensagens para os agentes de
     atendimento adequados.
+  EchoPause: Pausa automática do agente (status pending -> open) ao receber echo oficial
+    do WhatsApp Business (Coexistence) no canal do próprio agente, com reativação
+    por inatividade.
+  Descartadas: '- *Alterar `evo-bot-runtime` ou `evo-ai-crm-community`:* Rejeitada
+    por restrição explícita de não manter forks/customizações adicionais no ecossistema
+    do CRM.'
+  Rota: '`POST {prefix}/webhooks/crm-echo`'
+  Resposta: 'Sempre `200 OK` com `{"status": "ignored", "reason": "..."}` ou `{"status":
+    "paused", "conversation_id": 1234, "ttl_seconds": 1800}` para evitar retries desnecessários
+    do CRM em eventos filtrados.'
+  Chave Redis: '`crm_echo_pause:{account_id}:{conversation_id}`'
+  Valor JSON: '`{"account_id": 1, "conversation_id": 1234, "inbox_id": 42, "agent_bot_id":
+    7, "expires_at": <epoch_ts>}`'
+  Comportamento: '- Echo recebido com conversa `pending`: chama `toggle_conversation_status(...,
+    status="open")` e grava/renova `expires_at = now + CRM_ECHO_PAUSE_TTL_SECONDS`.'
 context_map:
   upstream_authoritative: evolution-api
   sdk_layer: evo-bot-runtime
@@ -28,7 +43,15 @@ context_map:
   - customer-support-vehicles
   - duo-dermato-support
   - paralax-support
-specs: []
+specs:
+- id: SPEC-030
+  status: APPROVED
+  title: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence)
+    com Reativação por Inatividade
+- spec_id: SPEC-030
+  title: Pausa Automática do Agente por Echo do WhatsApp Business Oficial (Coexistence)
+    com Reativação por Inatividade
+  status: APPROVED
 runtime_contracts:
   classes:
   - name: Violation
