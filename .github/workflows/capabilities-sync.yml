@@ -14,12 +14,12 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout Spec Hub
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Checkout Agentic Flywheel
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: 'eduardosan/agentic-flywheel'
           path: '.flywheel_src'
